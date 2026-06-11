@@ -18,6 +18,10 @@ var (
 	ErrTookTooLong = errors.New("download took too long")
 )
 
+// maxConcurrentRequests caps the number of in-flight GitHub API / download
+// requests so large trees don't trip GitHub's secondary rate limits.
+const maxConcurrentRequests = 15
+
 type Downloader struct {
 	client          *GitHubClient
 	httpClient      *http.Client
@@ -30,6 +34,7 @@ type Downloader struct {
 	totalCount      int
 	mu              sync.Mutex
 	cancel          context.CancelCauseFunc
+	sem             chan struct{}
 }
 
 func NewDownloader(client *GitHubClient, owner, repo, basePath, branch string) *Downloader {
@@ -53,7 +58,24 @@ func NewDownloaderWithOptions(client *GitHubClient, owner, repo, basePath, branc
 		repo:       repo,
 		basePath:   basePath,
 		branch:     branch,
+		sem:        make(chan struct{}, maxConcurrentRequests),
 	}
+}
+
+// acquire blocks until a request slot is free or the context is done. A slot is
+// only ever held around a single network call, never while waiting on child
+// goroutines, so the recursion cannot deadlock on itself.
+func (d *Downloader) acquire(ctx context.Context) error {
+	select {
+	case d.sem <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func (d *Downloader) release() {
+	<-d.sem
 }
 
 func (d *Downloader) Download(ctx context.Context) error {
@@ -94,7 +116,11 @@ func (d *Downloader) downloadContents(ctx context.Context, wg *sync.WaitGroup, p
 		opts.Ref = d.branch
 	}
 
+	if err := d.acquire(ctx); err != nil {
+		return
+	}
 	fileContent, directoryContent, err := d.client.GetContents(ctx, d.owner, d.repo, path, opts)
+	d.release()
 	if err != nil {
 		d.fail(fmt.Errorf("failed to get contents for path '%s': %w", path, err))
 		return
@@ -136,11 +162,10 @@ func (d *Downloader) processDirectoryContents(ctx context.Context, wg *sync.Wait
 }
 
 func (d *Downloader) downloadFile(ctx context.Context, downloadURL, path string) error {
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
+	if err := d.acquire(ctx); err != nil {
+		return err
 	}
+	defer d.release()
 
 	fmt.Printf("Downloading: %s\n", path)
 
