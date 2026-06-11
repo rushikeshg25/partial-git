@@ -55,7 +55,9 @@ jobs:
           CGO_ENABLED: 0
         run: |
           mkdir -p dist
-          go build -ldflags="-s -w" -o dist/pgit_${{ matrix.os }}_${{ matrix.arch }}${{ matrix.ext }} .
+          VERSION="${GITHUB_REF_NAME:-dev}"
+          VERSION="${VERSION#v}"
+          go build -ldflags="-s -w -X 'partial-git/cmd.Version=${VERSION}'" -o dist/pgit_${{ matrix.os }}_${{ matrix.arch }}${{ matrix.ext }} .
 
       - name: Upload binary as artifact
         uses: actions/upload-artifact@v4

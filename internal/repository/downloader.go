@@ -18,6 +18,10 @@ var (
 	ErrTookTooLong = errors.New("download took too long")
 )
 
+// maxConcurrentRequests caps the number of in-flight GitHub API / download
+// requests so large trees don't trip GitHub's secondary rate limits.
+const maxConcurrentRequests = 15
+
 type Downloader struct {
 	client          *GitHubClient
 	httpClient      *http.Client
@@ -29,6 +33,8 @@ type Downloader struct {
 	downloadedCount int
 	totalCount      int
 	mu              sync.Mutex
+	cancel          context.CancelCauseFunc
+	sem             chan struct{}
 }
 
 func NewDownloader(client *GitHubClient, owner, repo, basePath, branch string) *Downloader {
@@ -52,43 +58,57 @@ func NewDownloaderWithOptions(client *GitHubClient, owner, repo, basePath, branc
 		repo:       repo,
 		basePath:   basePath,
 		branch:     branch,
+		sem:        make(chan struct{}, maxConcurrentRequests),
 	}
+}
+
+// acquire blocks until a request slot is free or the context is done. A slot is
+// only ever held around a single network call, never while waiting on child
+// goroutines, so the recursion cannot deadlock on itself.
+func (d *Downloader) acquire(ctx context.Context) error {
+	select {
+	case d.sem <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func (d *Downloader) release() {
+	<-d.sem
 }
 
 func (d *Downloader) Download(ctx context.Context) error {
+	timeoutCtx, cancelTimeout := context.WithTimeout(ctx, 60*time.Second)
+	defer cancelTimeout()
+
+	// A cancelable context whose cause carries the first download error, so the
+	// first failure tears down every in-flight goroutine instead of leaving them
+	// to keep writing files.
+	dlCtx, cancel := context.WithCancelCause(timeoutCtx)
+	defer cancel(nil)
+	d.cancel = cancel
+
 	wg := &sync.WaitGroup{}
-	errCh := make(chan error, 1)
-
-	timeoutCtx, cancel := context.WithTimeout(ctx, 60*time.Second)
-	defer cancel()
-
 	wg.Add(1)
-	go d.downloadContents(timeoutCtx, wg, d.basePath, errCh)
+	go d.downloadContents(dlCtx, wg, d.basePath)
+	wg.Wait()
 
-	go func() {
-		wg.Wait()
-		close(errCh)
-	}()
-
-	select {
-	case err := <-errCh:
-		return err
-	case <-timeoutCtx.Done():
-		if timeoutCtx.Err() == context.DeadlineExceeded {
-			return ErrTookTooLong
-		}
-		return timeoutCtx.Err()
+	switch cause := context.Cause(dlCtx); {
+	case cause == nil:
+		return nil
+	case errors.Is(cause, context.DeadlineExceeded):
+		return ErrTookTooLong
+	default:
+		return cause
 	}
 }
 
-func (d *Downloader) downloadContents(ctx context.Context, wg *sync.WaitGroup, path string, errCh chan error) {
+func (d *Downloader) downloadContents(ctx context.Context, wg *sync.WaitGroup, path string) {
 	defer wg.Done()
 
-	select {
-	case <-ctx.Done():
-		d.sendError(errCh, ctx.Err())
+	if ctx.Err() != nil {
 		return
-	default:
 	}
 
 	opts := &github.RepositoryContentGetOptions{}
@@ -96,31 +116,32 @@ func (d *Downloader) downloadContents(ctx context.Context, wg *sync.WaitGroup, p
 		opts.Ref = d.branch
 	}
 
+	if err := d.acquire(ctx); err != nil {
+		return
+	}
 	fileContent, directoryContent, err := d.client.GetContents(ctx, d.owner, d.repo, path, opts)
+	d.release()
 	if err != nil {
-		d.sendError(errCh, fmt.Errorf("failed to get contents for path '%s': %w", path, err))
+		d.fail(fmt.Errorf("failed to get contents for path '%s': %w", path, err))
 		return
 	}
 
 	if fileContent != nil {
 		if err := d.downloadFile(ctx, fileContent.GetDownloadURL(), fileContent.GetPath()); err != nil {
-			d.sendError(errCh, err)
+			d.fail(err)
 		}
 		return
 	}
 
 	if directoryContent != nil {
-		d.processDirectoryContents(ctx, wg, directoryContent, errCh)
+		d.processDirectoryContents(ctx, wg, directoryContent)
 	}
 }
 
-func (d *Downloader) processDirectoryContents(ctx context.Context, wg *sync.WaitGroup, contents []*github.RepositoryContent, errCh chan error) {
+func (d *Downloader) processDirectoryContents(ctx context.Context, wg *sync.WaitGroup, contents []*github.RepositoryContent) {
 	for _, content := range contents {
-		select {
-		case <-ctx.Done():
-			d.sendError(errCh, ctx.Err())
+		if ctx.Err() != nil {
 			return
-		default:
 		}
 
 		wg.Add(1)
@@ -130,22 +151,21 @@ func (d *Downloader) processDirectoryContents(ctx context.Context, wg *sync.Wait
 			switch content.GetType() {
 			case "file":
 				if err := d.downloadFile(ctx, content.GetDownloadURL(), content.GetPath()); err != nil {
-					d.sendError(errCh, err)
+					d.fail(err)
 				}
 			case "dir":
 				wg.Add(1)
-				go d.downloadContents(ctx, wg, content.GetPath(), errCh)
+				go d.downloadContents(ctx, wg, content.GetPath())
 			}
 		}(content)
 	}
 }
 
 func (d *Downloader) downloadFile(ctx context.Context, downloadURL, path string) error {
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
+	if err := d.acquire(ctx); err != nil {
+		return err
 	}
+	defer d.release()
 
 	fmt.Printf("Downloading: %s\n", path)
 
@@ -200,9 +220,9 @@ func (d *Downloader) getExactPath(base, path string) (string, error) {
 	return filepath.Join(filepath.Base(base), relPath), nil
 }
 
-func (d *Downloader) sendError(errCh chan error, err error) {
-	select {
-	case errCh <- err:
-	default:
-	}
+// fail records the first error and cancels the download context's cause, which
+// stops every other in-flight goroutine. Later calls are no-ops because the
+// first cause wins.
+func (d *Downloader) fail(err error) {
+	d.cancel(err)
 }
