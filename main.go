@@ -8,8 +8,6 @@ import (
 	"syscall"
 )
 
-var Version = "PLACEHOLDER"
-
 func run() int {
 	ctx, cancel := context.WithCancel(context.Background())
 	c := make(chan os.Signal, 1)
