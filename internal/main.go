@@ -151,7 +151,7 @@ func showAuthInfo(ctx context.Context, tokenManager *token.Manager) {
 	}
 
 	fmt.Printf("GitHub token found (storage: %s)\n", tokenManager.GetStorageInfo())
-	fmt.Printf("Token prefix: %s***\n", storedToken[:8])
+	fmt.Printf("Token prefix: %s\n", token.MaskToken(storedToken))
 
 	client := repository.NewGitHubClient()
 
@@ -192,7 +192,7 @@ func checkTokenStatus(ctx context.Context, tokenManager *token.Manager) {
 	}
 
 	fmt.Printf("✓ GitHub token found (storage: %s)\n", tokenManager.GetStorageInfo())
-	fmt.Printf("✓ Token format valid (prefix: %s***)\n", storedToken[:8])
+	fmt.Printf("✓ Token format valid (prefix: %s)\n", token.MaskToken(storedToken))
 
 	client := repository.NewGitHubClient()
 

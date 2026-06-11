@@ -98,3 +98,14 @@ func ValidateToken(token string) error {
 	manager := NewManager()
 	return manager.validateToken(token)
 }
+
+// MaskToken returns a masked representation of a token that is safe to print,
+// revealing at most the first 8 characters. It never panics, even for tokens
+// shorter than 8 characters (e.g. one supplied directly via the environment).
+func MaskToken(token string) string {
+	const prefixLen = 8
+	if len(token) <= prefixLen {
+		return strings.Repeat("*", len(token))
+	}
+	return token[:prefixLen] + "***"
+}
