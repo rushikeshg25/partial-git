@@ -29,6 +29,10 @@ func ParseGitHubURL(urlStr string) (*GitHubURL, error) {
 		return nil, fmt.Errorf("invalid URL format: %w", err)
 	}
 
+	if parsedURL.User != nil {
+		return nil, fmt.Errorf("credentials in URLs are not supported; use the token command")
+	}
+
 	if parsedURL.Host != "github.com" && parsedURL.Host != "www.github.com" {
 		return nil, fmt.Errorf("URL must be from github.com")
 	}
@@ -42,6 +46,11 @@ func ParseGitHubURL(urlStr string) (*GitHubURL, error) {
 	}
 
 	pathParts := strings.Split(strings.Trim(parsedURL.Path, "/"), "/")
+	for _, segment := range pathParts {
+		if segment == "." || segment == ".." || segment == "" {
+			return nil, fmt.Errorf("URL path must not contain empty or relative segments")
+		}
+	}
 	if len(pathParts) < 2 {
 		return nil, fmt.Errorf("GitHub URL must include owner and repository (e.g., https://github.com/owner/repo)")
 	}
@@ -72,7 +81,10 @@ func ParseGitHubURL(urlStr string) (*GitHubURL, error) {
 		// /owner/repo/blob/branch/path/to/file
 		// /owner/repo/path/to/file (direct path)
 
-		if len(pathParts) > 3 && (pathParts[2] == "tree" || pathParts[2] == "blob") {
+		if pathParts[2] == "tree" || pathParts[2] == "blob" {
+			if len(pathParts) < 4 {
+				return nil, fmt.Errorf("tree and blob URLs must include a branch or commit")
+			}
 			// URL has branch/ref specified
 			githubURL.Branch = pathParts[3]
 			if len(pathParts) > 4 {
