@@ -19,6 +19,7 @@ type GitHubURL struct {
 }
 
 func ParseGitHubURL(urlStr string) (*GitHubURL, error) {
+	urlStr = strings.TrimSpace(urlStr)
 	if urlStr == "" {
 		return nil, fmt.Errorf("URL cannot be empty")
 	}
@@ -53,7 +54,9 @@ func ParseGitHubURL(urlStr string) (*GitHubURL, error) {
 	if !nameRegex.MatchString(pathParts[0]) {
 		return nil, fmt.Errorf("invalid GitHub owner name: %s", pathParts[0])
 	}
-	if !nameRegex.MatchString(pathParts[1]) {
+	pathParts[1] = strings.TrimSuffix(pathParts[1], ".git")
+	repoRegex := regexp.MustCompile(`^[a-zA-Z0-9_.-]+$`)
+	if !repoRegex.MatchString(pathParts[1]) || pathParts[1] == "." || pathParts[1] == ".." {
 		return nil, fmt.Errorf("invalid GitHub repository name: %s", pathParts[1])
 	}
 
