@@ -45,6 +45,8 @@ wget -qO- https://raw.githubusercontent.com/rushikeshg25/partial-git/main/script
 
 ## Usage
 
+Repository names may contain dots (for example `next.js`), and HTTPS clone URLs ending in `.git` are accepted. Pasted surrounding whitespace is trimmed. URLs containing credentials, relative path segments, or `tree`/`blob` without a ref are rejected. Use the token command for authentication. A ref in a URL is read as one path segment; branch names containing slashes are not resolved automatically.
+
 ### Basic Usage
 
 ```bash

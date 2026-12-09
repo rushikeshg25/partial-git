@@ -19,6 +19,7 @@ type GitHubURL struct {
 }
 
 func ParseGitHubURL(urlStr string) (*GitHubURL, error) {
+	urlStr = strings.TrimSpace(urlStr)
 	if urlStr == "" {
 		return nil, fmt.Errorf("URL cannot be empty")
 	}
@@ -26,6 +27,10 @@ func ParseGitHubURL(urlStr string) (*GitHubURL, error) {
 	parsedURL, err := url.Parse(urlStr)
 	if err != nil {
 		return nil, fmt.Errorf("invalid URL format: %w", err)
+	}
+
+	if parsedURL.User != nil {
+		return nil, fmt.Errorf("credentials in URLs are not supported; use the token command")
 	}
 
 	if parsedURL.Host != "github.com" && parsedURL.Host != "www.github.com" {
@@ -41,6 +46,11 @@ func ParseGitHubURL(urlStr string) (*GitHubURL, error) {
 	}
 
 	pathParts := strings.Split(strings.Trim(parsedURL.Path, "/"), "/")
+	for _, segment := range pathParts {
+		if segment == "." || segment == ".." || segment == "" {
+			return nil, fmt.Errorf("URL path must not contain empty or relative segments")
+		}
+	}
 	if len(pathParts) < 2 {
 		return nil, fmt.Errorf("GitHub URL must include owner and repository (e.g., https://github.com/owner/repo)")
 	}
@@ -53,7 +63,9 @@ func ParseGitHubURL(urlStr string) (*GitHubURL, error) {
 	if !nameRegex.MatchString(pathParts[0]) {
 		return nil, fmt.Errorf("invalid GitHub owner name: %s", pathParts[0])
 	}
-	if !nameRegex.MatchString(pathParts[1]) {
+	pathParts[1] = strings.TrimSuffix(pathParts[1], ".git")
+	repoRegex := regexp.MustCompile(`^[a-zA-Z0-9_.-]+$`)
+	if !repoRegex.MatchString(pathParts[1]) || pathParts[1] == "." || pathParts[1] == ".." {
 		return nil, fmt.Errorf("invalid GitHub repository name: %s", pathParts[1])
 	}
 
@@ -69,7 +81,10 @@ func ParseGitHubURL(urlStr string) (*GitHubURL, error) {
 		// /owner/repo/blob/branch/path/to/file
 		// /owner/repo/path/to/file (direct path)
 
-		if len(pathParts) > 3 && (pathParts[2] == "tree" || pathParts[2] == "blob") {
+		if pathParts[2] == "tree" || pathParts[2] == "blob" {
+			if len(pathParts) < 4 {
+				return nil, fmt.Errorf("tree and blob URLs must include a branch or commit")
+			}
 			// URL has branch/ref specified
 			githubURL.Branch = pathParts[3]
 			if len(pathParts) > 4 {

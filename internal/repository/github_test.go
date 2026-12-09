@@ -78,3 +78,20 @@ func TestParseGitHubURLErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestDottedRepositoryURLs(t *testing.T) {
+	for _, input := range []string{"https://github.com/owner/repo.name", "https://github.com/owner/repo.name.git", " https://github.com/owner/repo.name "} {
+		got, err := ParseGitHubURL(input)
+		if err != nil || got.Repository != "repo.name" {
+			t.Fatalf("%q: got %v, error %v", input, got, err)
+		}
+	}
+}
+
+func TestAmbiguousAndCredentialURLsAreRejected(t *testing.T) {
+	for _, input := range []string{"https://user:secret@github.com/owner/repo", "https://github.com/owner/repo/tree", "https://github.com/owner/repo/blob", "https://github.com/owner/repo/tree/main/../secret"} {
+		if _, err := ParseGitHubURL(input); err == nil {
+			t.Fatalf("accepted invalid URL %q", input)
+		}
+	}
+}
