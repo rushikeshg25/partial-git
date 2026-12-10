@@ -114,6 +114,8 @@ Tokens are stored in your shell profile (`~/.zshrc` or `~/.bashrc`) for persiste
 
 ## Development
 
+Use Go 1.27.4 or newer to build with the patched standard library.
+
 ### Building from Source
 
 ```bash
@@ -127,6 +129,22 @@ go build -o pgit .
 ```bash
 go test ./...
 ```
+
+### Releases
+
+Create a draft GitHub release with a full commit SHA as its target, then run the
+**Release** workflow from that same commit with the draft's `vX.Y.Z` tag. Each
+platform runs tests and uploads its binary and SHA256 checksum directly to the
+draft. Publish only after all five builds pass and the uploaded checksums match.
+Release uploads do not use Actions artifact storage.
+
+### 1.0.2 (2026-12-10)
+
+- Accept dotted repository names and pasted HTTPS clone URLs.
+- Reject credential-bearing URLs, relative path segments, and missing refs.
+- Handle short tokens safely and cancel remaining downloads after a failure.
+- Bound concurrent downloads and report the correct CLI version in release builds.
+- Build with Go 1.27.4 and include checksums for all five supported platforms.
 
 ## Contributing
 
