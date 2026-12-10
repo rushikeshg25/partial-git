@@ -1,99 +1,77 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing draft release tag pinned to this workflow's commit
+        required: true
+        type: string
 
 permissions:
   contents: write
 
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+
 jobs:
   build:
-    name: Build and Release
     runs-on: ubuntu-latest
-
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - os: linux
-            arch: amd64
-            goos: linux
+          - goos: linux
             goarch: amd64
-          - os: linux
-            arch: arm64
-            goos: linux
+          - goos: linux
             goarch: arm64
-          - os: darwin
-            arch: amd64
-            goos: darwin
+          - goos: darwin
             goarch: amd64
-          - os: darwin
-            arch: arm64
-            goos: darwin
+          - goos: darwin
             goarch: arm64
-          - os: windows
-            arch: amd64
-            goos: windows
+          - goos: windows
             goarch: amd64
             ext: .exe
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Go
-        uses: actions/setup-go@v4
+      - uses: actions/checkout@v4
         with:
-          go-version: "1.23"
-
-      - name: Build binary
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Verify draft and source commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            release_commit=$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")
+          else
+            release_commit=$(gh release view "$RELEASE_TAG" --json targetCommitish --jq .targetCommitish)
+            [[ "$release_commit" =~ ^[0-9a-f]{40}$ ]]
+          fi
+          test "$(git rev-parse HEAD)" = "$release_commit"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - name: Build binary and checksum
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: 0
+          EXT: ${{ matrix.ext }}
         run: |
+          set -euo pipefail
           mkdir -p dist
-          VERSION="${GITHUB_REF_NAME:-dev}"
-          VERSION="${VERSION#v}"
-          go build -ldflags="-s -w -X 'partial-git/cmd.Version=${VERSION}'" -o dist/pgit_${{ matrix.os }}_${{ matrix.arch }}${{ matrix.ext }} .
-
-      - name: Upload binary as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: pgit_${{ matrix.os }}_${{ matrix.arch }}
-          path: dist/pgit_${{ matrix.os }}_${{ matrix.arch }}${{ matrix.ext }}
-
-  release:
-    name: Create Release
-    runs-on: ubuntu-latest
-    needs: build
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: dist
-
-      - name: Display structure of downloaded files
-        run: ls -R dist
-
-      - name: Move files to release directory
-        run: |
-          mkdir -p release
-          find dist -name "pgit_*" -type f -exec cp {} release/ \;
-          ls -la release/
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v1
-        with:
-          files: release/*
-          generate_release_notes: true
-          draft: false
-          prerelease: false
+          VERSION="${RELEASE_TAG#v}"
+          BINARY="pgit_${GOOS}_${GOARCH}${EXT}"
+          go build -trimpath -ldflags="-s -w -X partial-git/cmd.Version=${VERSION}" -o "dist/$BINARY" .
+          (cd dist && sha256sum "$BINARY" > "$BINARY.sha256")
+      - name: Upload to draft release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
+          gh release upload "$RELEASE_TAG" dist/*

@@ -1,6 +1,6 @@
 module partial-git
 
-go 1.23.5
+go 1.27.4
 
 require (
 	github.com/google/go-github/v57 v57.0.0
