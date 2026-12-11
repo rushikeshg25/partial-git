@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-family-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-family-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-family-mono:
     var(--font-geist-mono), ui-monospace, "SF Mono", Consolas,
     "Liberation Mono", Menlo, monospace;
@@ -140,7 +140,7 @@
   --page-panel: #12231e;
 }
 @theme inline {
-  --font-sans: var(--font-geist-sans), sans-serif;
+  --font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 }
 html {
@@ -150,6 +150,8 @@ html {
 body {
   background: var(--page-bg);
   color: var(--page-text);
+  font-size: 18px;
+  line-height: 1.6;
 }
 ::selection {
   background: #a4efd040;
@@ -217,7 +219,7 @@ pre:focus-visible {
 .header-nav {
   display: flex;
   gap: 32px;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--page-muted);
 }
 .header-nav a,
@@ -258,11 +260,15 @@ h3,
 p {
   margin: 0;
 }
+h1,
+h2 {
+  font-family: Georgia, "Times New Roman", serif;
+}
 h1 {
   font-size: clamp(42px, 4.35vw, 65px);
   font-weight: 500;
   line-height: 1.12;
-  letter-spacing: -0.062em;
+  letter-spacing: -0.045em;
   margin-top: 24px;
 }
 h1 > span {
@@ -270,7 +276,7 @@ h1 > span {
 }
 .hero-description {
   color: var(--page-muted);
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.9;
   margin-top: 28px;
   max-width: 420px;
@@ -317,7 +323,7 @@ h1 > span {
   padding: 17px 22px;
   color: var(--page-muted);
   font:
-    11px var(--font-geist-mono),
+    14px var(--font-geist-mono),
     monospace;
 }
 .window-dots {
@@ -346,7 +352,7 @@ h1 > span {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--page-muted);
   padding-bottom: 14px;
 }
@@ -363,7 +369,7 @@ h1 > span {
   padding: 0;
   list-style: none;
   font:
-    12px var(--font-geist-mono),
+    14px var(--font-geist-mono),
     monospace;
   color: #a1b2a8;
 }
@@ -402,14 +408,14 @@ h1 > span {
   border-bottom: 1px solid var(--page-line);
   color: var(--page-muted);
   font:
-    11px var(--font-geist-mono),
+    14px var(--font-geist-mono),
     monospace;
 }
 .code-block pre {
   overflow: auto;
   padding: 18px;
   font:
-    12px/1.9 var(--font-geist-mono),
+    15px/1.7 var(--font-geist-mono),
     monospace;
   color: #c3ead2;
   white-space: pre-wrap;
@@ -419,15 +425,15 @@ h1 > span {
   display: block;
   padding: 0 18px 16px;
   color: #f4bc9e;
-  font-size: 12px;
+  font-size: 15px;
 }
 .content-section {
   padding-block: 64px 12px;
 }
 h2 {
   font-size: clamp(32px, 3.5vw, 45px);
-  font-weight: 450;
-  letter-spacing: -0.055em;
+  font-weight: 400;
+  letter-spacing: -0.035em;
   line-height: 1.15;
 }
 .section-heading {
@@ -458,7 +464,7 @@ h2 {
   color: var(--page-accent);
 }
 h3 {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.35px;
 }
@@ -485,7 +491,7 @@ h3 {
 }
 .install-platform {
   color: var(--page-muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 .install-details {
   display: flex;
@@ -493,7 +499,7 @@ h3 {
   flex-wrap: wrap;
   gap: 12px;
   color: var(--page-muted);
-  font-size: 11px;
+  font-size: 14px;
   padding: 16px 0 23px;
   border-bottom: 1px solid var(--page-line);
 }
@@ -509,7 +515,7 @@ h3 {
 }
 .manual-install {
   padding-top: 23px;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--page-muted);
   line-height: 1.9;
 }
@@ -531,7 +537,7 @@ h3 {
 }
 .usage-note {
   color: var(--page-muted);
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.9;
   margin-top: 24px;
   max-width: 850px;
@@ -543,7 +549,7 @@ h3 {
   color: var(--page-accent);
 }
 .text-link {
-  font-size: 13px;
+  font-size: 16px;
   gap: 6px;
   color: var(--page-accent);
 }
@@ -559,7 +565,7 @@ h3 {
   display: inline-block;
   color: #a7bfae;
   font:
-    12px var(--font-geist-mono),
+    14px var(--font-geist-mono),
     monospace;
   margin-bottom: 22px;
 }
@@ -572,7 +578,7 @@ h3 {
   border: 1px solid var(--page-line);
   border-radius: 12px;
   background: #14251c;
-  font-size: 13px;
+  font-size: 16px;
 }
 .demo-link > span {
   display: flex;
@@ -592,7 +598,7 @@ h3 {
   font-size: 19px;
 }
 .site-footer nav {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--page-muted);
 }
 .site-footer nav {
@@ -644,7 +650,7 @@ h3 {
   }
   .header-nav {
     gap: 18px;
-    font-size: 12px;
+    font-size: 15px;
   }
   .feature-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -688,7 +694,7 @@ h3 {
     padding-top: 36px;
   }
   .hero-description {
-    font-size: 15px;
+    font-size: 18px;
     line-height: 1.9;
   }
   .explorer-titlebar {
@@ -718,7 +724,7 @@ h3 {
     padding: 17px;
   }
   .install-platform {
-    font-size: 10px;
+    font-size: 14px;
   }
   .install-toolbar {
     gap: 8px;
