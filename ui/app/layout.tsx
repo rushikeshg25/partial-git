@@ -5,7 +5,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "pgit - Selective GitHub Downloads",
-  description: "A fast, concurrent GitHub repository downloader that fetches only what you need - files, directories, or entire repos without cloning full git history.",
+  description:
+    "A fast, concurrent GitHub repository downloader that fetches only what you need - files, directories, or entire repos without cloning full git history.",
   keywords: [
     "pgit",
     "partial-git",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
     "github files",
     "concurrent downloads",
     "cli tool",
-    "developer tools"
+    "developer tools",
   ],
   authors: [{ name: "rushikeshg25" }],
   creator: "pgit",
@@ -37,7 +38,8 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://pgit.dev",
     title: "pgit - Selective GitHub Downloads",
-    description: "A fast, concurrent GitHub repository downloader that fetches only what you need - files, directories, or entire repos without cloning full git history.",
+    description:
+      "A fast, concurrent GitHub repository downloader that fetches only what you need - files, directories, or entire repos without cloning full git history.",
     siteName: "pgit",
     images: [
       {
@@ -51,7 +53,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "pgit - Selective GitHub Downloads",
-    description: "A fast, concurrent GitHub repository downloader that fetches only what you need - files, directories, or entire repos without cloning full git history.",
+    description:
+      "A fast, concurrent GitHub repository downloader that fetches only what you need - files, directories, or entire repos without cloning full git history.",
     images: ["/og-image.png"],
   },
   metadataBase: new URL("https://pgit.dev"),
@@ -91,15 +94,31 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`dark ${GeistSans.variable} ${GeistMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png" />
-        <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
+        <link
+          rel="icon"
+          href="/favicon-16x16.png"
+          sizes="16x16"
+          type="image/png"
+        />
+        <link
+          rel="icon"
+          href="/favicon-32x32.png"
+          sizes="32x32"
+          type="image/png"
+        />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
       </head>
-      <body className="font-sans antialiased" suppressHydrationWarning>{children}</body>
+      <body className="font-sans antialiased" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }
