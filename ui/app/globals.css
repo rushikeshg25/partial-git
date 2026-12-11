@@ -452,23 +452,20 @@ h3 {
 }
 .install-section {
   display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 90px;
-  align-items: center;
+  grid-template-columns: 0.35fr 1fr;
+  gap: 64px;
+  align-items: start;
 }
 .install-panel {
   min-width: 0;
-  padding: 26px;
-  border: 1px solid #cdd4c4;
-  border-radius: 20px;
-  background: var(--page-panel);
 }
 .install-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
 }
 .install-platform {
   color: var(--page-muted);
@@ -481,8 +478,7 @@ h3 {
   gap: 12px;
   color: var(--page-muted);
   font-size: 14px;
-  padding: 16px 0 23px;
-  border-bottom: 1px solid var(--page-line);
+  padding: 8px 0;
 }
 .install-details > a,
 .manual-install > a {
@@ -492,17 +488,22 @@ h3 {
 }
 .install-details > a {
   color: var(--page-accent);
-  min-height: 28px;
+  min-height: 44px;
 }
 .manual-install {
-  padding-top: 23px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--page-line);
   font-size: 15px;
   color: var(--page-muted);
   line-height: 1.9;
 }
 .manual-install > a {
   color: var(--page-accent);
-  margin-top: 10px;
   min-height: 44px;
 }
 .usage-grid {
@@ -694,9 +695,6 @@ h3 {
   }
   .feature > svg {
     margin-bottom: 8px;
-  }
-  .install-panel {
-    padding: 17px;
   }
   .install-platform {
     font-size: 14px;
