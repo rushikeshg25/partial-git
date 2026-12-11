@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import CodeBlock from "@/components/code-block";
 
@@ -30,25 +30,17 @@ export default function InstallPanel() {
       </div>
       <CodeBlock key={method} code={commands[method]} />
       <div className="install-details">
-        <span>
-          <Check size={15} aria-hidden="true" />
-          Installs the latest release
-        </span>
         <a
           href="https://github.com/rushikeshg25/partial-git/blob/main/scripts/install.sh"
           target="_blank"
           rel="noreferrer"
         >
-          Read the script
+          Read script
           <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </div>
       <div className="manual-install">
-        <p>
-          <strong>On Windows, or prefer a manual install?</strong>
-          <br />
-          Download your platform’s binary, then add it to your PATH.
-        </p>
+        <p>Windows or manual install: add the binary to your PATH.</p>
         <a
           href="https://github.com/rushikeshg25/partial-git/releases"
           target="_blank"

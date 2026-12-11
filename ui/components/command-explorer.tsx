@@ -9,20 +9,16 @@ const examples = {
   directory: {
     label: "Folder",
     url: "https://github.com/facebook/react/tree/main/packages/react/src",
-    description:
-      "Just the source folder. Leave the rest of the repository behind.",
     selected: "src/",
   },
   file: {
     label: "File",
     url: "https://github.com/facebook/react/blob/main/package.json",
-    description: "One configuration file. No checkout, no extra directories.",
     selected: "package.json",
   },
   repository: {
     label: "Repository",
     url: "https://github.com/facebook/react",
-    description: "The whole repository, without the Git history.",
     selected: "all",
   },
 };
@@ -39,8 +35,6 @@ export default function CommandExplorer() {
           <i />
           <i />
         </span>
-        <span>your next download</span>
-        <span className="preview-label">PREVIEW</span>
       </div>
       <div className="explorer-controls">
         <GlassTabs
@@ -105,14 +99,9 @@ export default function CommandExplorer() {
       </div>
       <div className="explorer-command">
         <CodeBlock key={selected} code={`pgit ${example.url}`} />
-        <p aria-live="polite">{example.description}</p>
-      </div>
-      <div className="explorer-footer">
-        <span>
-          <span className="status-dot" />
-          Only what you choose
-        </span>
-        <span>No .git directory</span>
+        <p className="sr-only" aria-live="polite">
+          {example.label} download command
+        </p>
       </div>
     </div>
   );
