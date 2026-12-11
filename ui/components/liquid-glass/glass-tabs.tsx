@@ -1,6 +1,6 @@
 'use client'
 
-// GlassTabs — a segmented control whose selection slides as a liquid glass lens.
+// GlassTabs - a segmented control whose selection slides as a liquid glass lens.
 //
 //   const [view, setView] = useState('week')
 //   <GlassTabs

@@ -1,9 +1,13 @@
 # pgit website
 
 A responsive Next.js landing page for the pgit CLI, using React 19, Tailwind CSS 4,
-Geist, and the original Liquid Glass UI controls. The dark forest-and-mint theme
-covers the hero, interactive repository preview, installation guide, command
-examples, and footer.
+Geist Mono, and the original Liquid Glass UI controls. The ivory-and-forest
+theme pairs Georgia headings with a system sans-serif body. A two-pane file
+explorer leads into compact installation and command-reference sections.
+Body copy and commands use larger type; decorative captions are omitted.
+Navigation and installation resources use simple text links. Main actions and
+the demo use glass buttons, while
+the selected command sits on a compact tinted GlassCard. Copy buttons share the forest-green palette.
 
 ## Develop
 
@@ -31,7 +35,8 @@ bun run test:e2e
 The browser suite starts the production build on `127.0.0.1:4192`, then stops it.
 Keep that port free. It covers desktop and mobile rendering, command selection,
 keyboard navigation, clipboard success/failure, installation methods, responsive
-widths, reduced motion, WebGL fallback, and automated WCAG checks.
+widths and breakpoint boundaries, stable command/copy feedback layouts, reduced
+motion, WebGL fallback, and automated WCAG checks.
 
 If Chromium is already installed elsewhere, set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its executable when running the suite.
@@ -52,7 +57,8 @@ not part of the verified checks. Builds now enforce TypeScript validation.
   remote video loading on page entry.
 
 `components/liquid-glass/` contains the upstream button, tabs, and rendering engine.
-These files are copied verbatim; customize through documented props and classes.
+These files follow upstream, with only comment punctuation adjusted. Customize
+through documented props and classes.
 The engine provides its own reduced-motion and no-WebGL fallbacks. Keep the
 `@ui-sdk/core` and `@ui-sdk/react` versions pinned together. The upstream engine
 requires a TypeScript target of at least ES2018.

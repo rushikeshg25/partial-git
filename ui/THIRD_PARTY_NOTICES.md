@@ -4,9 +4,12 @@
 
 Source: https://github.com/bilalgursen/liquid-glass
 
-The files in `components/liquid-glass/` were installed from the official button
-and tabs registries using `shadcn@4.24.1`. Leading comments stripped by the
-installer were restored from the registry so the source is unchanged.
+The button, tabs, and shared engine in `components/liquid-glass/` were installed
+from the official registries using `shadcn@4.24.1`. Leading comments stripped by
+the installer were restored from the registry.
+`glass-card.tsx` was copied from the upstream repository’s
+`src/components/liquid-glass/glass-card.tsx`. Em dashes in source comments were
+replaced with hyphens; runtime code and licensing are unchanged.
 
 MIT License
 

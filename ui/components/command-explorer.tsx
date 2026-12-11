@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowDownToLine, FileCode2, Folder, GitBranch } from "lucide-react";
+import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import CodeBlock from "@/components/code-block";
 
@@ -9,40 +10,37 @@ const examples = {
   directory: {
     label: "Folder",
     url: "https://github.com/facebook/react/tree/main/packages/react/src",
-    description:
-      "Just the source folder. Leave the rest of the repository behind.",
     selected: "src/",
   },
   file: {
     label: "File",
     url: "https://github.com/facebook/react/blob/main/package.json",
-    description: "One configuration file. No checkout, no extra directories.",
     selected: "package.json",
   },
   repository: {
     label: "Repository",
     url: "https://github.com/facebook/react",
-    description: "The whole repository, without the Git history.",
     selected: "all",
   },
 };
 type Example = keyof typeof examples;
+const exampleCommands = Object.values(examples).map(({ url }) => `pgit ${url}`);
 
 export default function CommandExplorer() {
   const [selected, setSelected] = useState<Example>("directory");
   const example = examples[selected];
   return (
-    <div className="explorer">
-      <div className="explorer-titlebar">
-        <span className="window-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span>your next download</span>
-        <span className="preview-label">PREVIEW</span>
-      </div>
+    <div className="explorer dark">
       <div className="explorer-controls">
+        <div className="repo-heading">
+          <span>
+            <Folder size={16} aria-hidden="true" /> facebook /{" "}
+            <strong>react</strong>
+          </span>
+          <span>
+            <GitBranch size={13} aria-hidden="true" /> main
+          </span>
+        </div>
         <GlassTabs
           aria-label="Download example"
           value={selected}
@@ -57,15 +55,6 @@ export default function CommandExplorer() {
         />
       </div>
       <div className="repo-preview">
-        <div className="repo-heading">
-          <span>
-            <Folder size={16} aria-hidden="true" /> facebook /{" "}
-            <strong>react</strong>
-          </span>
-          <span>
-            <GitBranch size={13} aria-hidden="true" /> main
-          </span>
-        </div>
         <ul
           className="file-tree"
           aria-label="Illustrative repository selection"
@@ -104,15 +93,19 @@ export default function CommandExplorer() {
         </ul>
       </div>
       <div className="explorer-command">
-        <CodeBlock key={selected} code={`pgit ${example.url}`} />
-        <p aria-live="polite">{example.description}</p>
-      </div>
-      <div className="explorer-footer">
-        <span>
-          <span className="status-dot" />
-          Only what you choose
-        </span>
-        <span>No .git directory</span>
+        <GlassCard
+          material="tinted"
+          className="download-card rounded-2xl bg-emerald-950 text-emerald-50"
+        >
+          <CodeBlock
+            key={selected}
+            code={`pgit ${example.url}`}
+            reserveSpaceFor={exampleCommands}
+          />
+        </GlassCard>
+        <p className="sr-only" aria-live="polite">
+          {example.label} download command
+        </p>
       </div>
     </div>
   );

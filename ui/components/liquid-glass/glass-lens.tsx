@@ -1,6 +1,6 @@
 'use client'
 
-// GlassLens — the sliding glass lens of a segmented control / tab bar. Bring your own
+// GlassLens - the sliding glass lens of a segmented control / tab bar. Bring your own
 // options (Radix Tabs, a radiogroup, anything) and put the lens first in the container:
 //
 //   <div role="radiogroup" data-glass-host className="relative isolate …">
@@ -26,8 +26,8 @@
 // lens opens in place; on another, glass grows out of the press while the highlight fades,
 // and settles there when the press is let go (a quick click still travels). Drag it and
 // release to select. While the lens is visible the container carries:
-//   data-glass-moving     — hide the flat highlight:  [[data-glass-moving]_&]:opacity-0
-//   data-glass-traveling  — paint the selected label as unselected, so it reads under clear glass
+//   data-glass-moving     - hide the flat highlight:  [[data-glass-moving]_&]:opacity-0
+//   data-glass-traveling  - paint the selected label as unselected, so it reads under clear glass
 // Without WebGL2 or with reduced motion the highlight simply jumps. COPY VERBATIM. MIT.
 
 import { useEffect, useRef } from 'react'

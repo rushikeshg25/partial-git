@@ -9,10 +9,12 @@ export default function CodeBlock({
   code = "",
   language = "bash",
   className = "",
+  reserveSpaceFor = [],
 }: {
   code?: string;
   language?: string;
   className?: string;
+  reserveSpaceFor?: readonly string[];
 }) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -50,7 +52,7 @@ export default function CodeBlock({
           onClick={copy}
           size="lg"
           material="tinted"
-          className="bg-slate-700 text-white"
+          className="min-w-32 font-sans bg-emerald-900 text-white"
           icon={
             status === "copied" ? (
               <Check aria-hidden="true" />
@@ -64,9 +66,16 @@ export default function CodeBlock({
           {status === "copied" ? "Copied" : "Copy"}
         </GlassButton>
       </div>
-      <pre tabIndex={0}>
-        <code>{code}</code>
-      </pre>
+      <div className="code-content">
+        {reserveSpaceFor.map((candidate) => (
+          <span className="code-reserve" aria-hidden="true" key={candidate}>
+            {candidate}
+          </span>
+        ))}
+        <pre tabIndex={0}>
+          <code>{code}</code>
+        </pre>
+      </div>
       <span
         className={status === "error" ? "copy-error" : "sr-only"}
         role="status"
