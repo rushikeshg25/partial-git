@@ -508,14 +508,49 @@ h3 {
 }
 .usage-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 36px;
+  grid-template-columns: 1fr;
 }
 .usage-grid article {
+  display: grid;
+  grid-template-columns: 0.35fr 1fr;
+  align-items: center;
+  gap: 64px;
   min-width: 0;
+  padding-block: 24px;
+  border-top: 1px solid var(--page-line);
 }
-.usage-grid article > h3 {
-  margin-bottom: 16px;
+.usage-grid .code-block {
+  --page-muted: #526452;
+  --page-line: #263f3026;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.usage-grid .code-toolbar {
+  display: contents;
+}
+.usage-grid .code-toolbar > span {
+  display: none;
+}
+.usage-grid .code-toolbar button {
+  grid-column: 2;
+  grid-row: 1;
+}
+.usage-grid pre {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 8px 0;
+  color: var(--page-text);
+}
+.usage-grid .copy-error {
+  grid-column: 1 / -1;
+  color: #923f25;
+  padding: 0;
 }
 .usage-note {
   color: var(--page-muted);
@@ -598,7 +633,8 @@ h3 {
   .hero-copy {
     gap: 32px;
   }
-  .install-section {
+  .install-section,
+  .usage-grid article {
     gap: 40px;
   }
 }
@@ -634,6 +670,10 @@ h3 {
   }
   .install-section {
     grid-template-columns: 1fr;
+  }
+  .usage-grid article {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
   .section-heading {
     align-items: start;
@@ -686,7 +726,6 @@ h3 {
   .content-section {
     padding-top: 72px;
   }
-  .usage-grid,
   .flow-grid {
     grid-template-columns: 1fr;
   }
