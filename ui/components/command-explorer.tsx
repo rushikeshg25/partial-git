@@ -28,7 +28,7 @@ export default function CommandExplorer() {
   const [selected, setSelected] = useState<Example>("directory");
   const example = examples[selected];
   return (
-    <div className="explorer">
+    <div className="explorer dark">
       <div className="explorer-titlebar">
         <span className="window-dots" aria-hidden="true">
           <i />

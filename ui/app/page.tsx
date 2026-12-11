@@ -25,7 +25,6 @@ export default function Page() {
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
-      <div className="ambient ambient-top" aria-hidden="true" />
       <header className="site-header section-shell">
         <a href="#top" className="brand" aria-label="pgit home">
           <span className="brand-mark">
@@ -42,7 +41,7 @@ export default function Page() {
           asChild
           size="lg"
           material="tinted"
-          className="github-link bg-slate-700 text-white"
+          className="github-link bg-emerald-950 text-white"
         >
           <a href={repository} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
             <Github aria-hidden="true" />

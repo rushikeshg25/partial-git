@@ -24,7 +24,7 @@ export default function Hero() {
             asChild
             size="lg"
             material="tinted"
-            className="bg-emerald-300 text-emerald-950"
+            className="bg-emerald-900 text-white"
             icon={<ArrowDown aria-hidden="true" />}
           >
             <a href="#install">Get pgit</a>

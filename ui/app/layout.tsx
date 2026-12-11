@@ -95,7 +95,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${GeistMono.variable}`}
+      className={GeistMono.variable}
       suppressHydrationWarning
     >
       <head>

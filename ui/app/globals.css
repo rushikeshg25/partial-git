@@ -131,13 +131,13 @@
 
 /* The page is quiet; the original liquid-glass controls provide the motion. */
 :root {
-  color-scheme: dark;
-  --page-bg: #08110f;
-  --page-text: #eef4ef;
-  --page-muted: #a5b6ad;
-  --page-accent: #a4efd0;
-  --page-line: #ffffff14;
-  --page-panel: #12231e;
+  color-scheme: light;
+  --page-bg: #efefe6;
+  --page-text: #203e30;
+  --page-muted: #526452;
+  --page-accent: #285d40;
+  --page-line: #263f3026;
+  --page-panel: #f8f9f2;
 }
 @theme inline {
   --font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -154,8 +154,8 @@ body {
   line-height: 1.6;
 }
 ::selection {
-  background: #a4efd040;
-  color: #fff;
+  background: #b7d3a7;
+  color: #173523;
 }
 a,
 button {
@@ -178,17 +178,6 @@ pre:focus-visible {
   width: min(1240px, calc(100% - 96px));
   margin-inline: auto;
   position: relative;
-}
-.ambient {
-  position: absolute;
-  pointer-events: none;
-}
-.ambient-top {
-  inset: 0 0 auto;
-  height: 1100px;
-  background:
-    radial-gradient(ellipse at 78% 28%, #245b405c, transparent 45%),
-    radial-gradient(ellipse at 9% 8%, #19362770, transparent 48%);
 }
 .site-header {
   display: flex;
@@ -250,7 +239,7 @@ pre:focus-visible {
   padding: 16px;
   border-radius: 12px;
   background: var(--page-accent);
-  color: var(--page-bg);
+  color: #fff;
 }
 .skip-link:focus {
   top: 16px;
@@ -313,6 +302,11 @@ h1 > span {
   pointer-events: none;
 }
 .explorer {
+  --page-text: #eef4e8;
+  --page-muted: #b9caba;
+  --page-accent: #c6e3ac;
+  --page-line: #d4eac323;
+  color: var(--page-text);
   position: relative;
   border-radius: 23px;
   border: 1px solid #c8ffdf24;
@@ -401,10 +395,12 @@ h1 > span {
   margin: 18px 20px 20px;
 }
 .code-block {
+  --page-muted: #b9caba;
+  --page-line: #d4eac323;
   min-width: 0;
   border: 1px solid #c6eadc1c;
   border-radius: 12px;
-  background: #081410a3;
+  background: #162d23;
   overflow: hidden;
 }
 .code-toolbar {
@@ -465,7 +461,7 @@ h2 {
   align-items: center;
   gap: 16px;
   padding: 24px;
-  background: #0d1914;
+  background: #e4e8dc;
 }
 .feature > svg {
   flex-shrink: 0;
@@ -485,10 +481,9 @@ h3 {
 .install-panel {
   min-width: 0;
   padding: 26px;
-  border: 1px solid #d1ffdf24;
+  border: 1px solid #cdd4c4;
   border-radius: 20px;
-  background:
-    radial-gradient(ellipse at 90% 0%, #31553b60, transparent 60%), #12231c;
+  background: var(--page-panel);
 }
 .install-toolbar {
   display: flex;
@@ -571,7 +566,7 @@ h3 {
 }
 .flow-number {
   display: inline-block;
-  color: #a7bfae;
+  color: var(--page-muted);
   font:
     14px var(--font-geist-mono),
     monospace;
@@ -585,7 +580,7 @@ h3 {
   padding: 22px 24px;
   border: 1px solid var(--page-line);
   border-radius: 12px;
-  background: #14251c;
+  background: #dce5d1;
   font-size: 16px;
 }
 .demo-link > span {

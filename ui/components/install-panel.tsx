@@ -24,7 +24,7 @@ export default function InstallPanel() {
             { value: "curl", label: "curl" },
             { value: "wget", label: "wget" },
           ]}
-          highlightClassName="bg-emerald-800"
+          highlightClassName="bg-white"
         />
         <span className="install-platform">Linux & macOS</span>
       </div>
