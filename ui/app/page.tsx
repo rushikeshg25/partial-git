@@ -1,367 +1,270 @@
-import Link from "next/link";
 import {
-  Github,
-  Rocket,
-  Terminal,
+  ArrowDown,
+  ArrowUpRight,
   FileDown,
-  FolderTree,
-  Timer,
-  GitBranch,
-  HardDrive,
+  Github,
+  Terminal,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import Hero from "@/components/hero";
 import FeatureGrid from "@/components/feature-grid";
+import InstallPanel from "@/components/install-panel";
 import CodeBlock from "@/components/code-block";
-import StepsTimeline from "@/components/steps-timeline";
-import VideoPlaceholder from "@/components/video-placeholder";
+
+const repository = "https://github.com/rushikeshg25/partial-git";
 
 export default function Page() {
-  const curlInstall = `curl -fsSL https://raw.githubusercontent.com/rushikeshg25/partial-git/main/scripts/install.sh | bash`;
-  const wgetInstall = `wget -qO- https://raw.githubusercontent.com/rushikeshg25/partial-git/main/scripts/install.sh | bash`;
-
-  const usageBasic = `# Download entire repository
-pgit https://github.com/user/repo
-
-# Download specific directory
-pgit https://github.com/user/repo/tree/main/src
-
-# Download specific file
-pgit https://github.com/user/repo/blob/main/README.md
-
-# Download from specific branch
-pgit https://github.com/user/repo/tree/develop`;
-
-  const examples = `# Download VS Code's common utilities
-pgit https://github.com/microsoft/vscode/tree/main/src/vs/base/common
-
-# Download React's source code
-pgit https://github.com/facebook/react/tree/main/packages/react/src
-
-# Download a specific config file
-pgit https://github.com/facebook/react/blob/main/package.json`;
-
   return (
-    <main className="relative text-neutral-900 dark:text-neutral-100">
-      {/* Skip to main content link for keyboard navigation */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-emerald-600 focus:text-white focus:rounded-md focus:shadow-lg"
-      >
+    <div id="top" className="site-shell">
+      <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
-
-      {/* Background */}
-      <div
-        className="pointer-events-none absolute inset-0 -z-10"
-        aria-hidden="true"
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-white to-neutral-50 dark:from-neutral-950 dark:via-neutral-950 dark:to-black" />
-        <div className="absolute left-1/2 top-[-10%] size-[300px] sm:size-[500px] md:size-[600px] lg:size-[700px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.15),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.12),rgba(0,0,0,0))] animate-pulse" />
-      </div>
-
-      {/* Navbar */}
-      <header className="sticky top-0 z-30 border-b bg-white/70 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/60">
-        <nav
-          className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3"
-          aria-label="Main navigation"
-        >
-          <Link
-            href="#top"
-            className="flex items-center gap-2 font-semibold focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 rounded-md p-1 -m-1"
-          >
-            <div
-              className="flex size-7 items-center justify-center rounded-md bg-emerald-600 text-white"
-              aria-hidden="true"
-            >
-              <FileDown className="h-4 w-4" />
-            </div>
-            <span>pgit</span>
-            <Badge variant="secondary" className="ml-1 hidden sm:inline-flex">
-              partial-git
-            </Badge>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline" size="sm">
-              <a
-                href="https://github.com/rushikeshg25/partial-git"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="View pgit source code on GitHub (opens in new tab)"
-              >
-                <Github className="mr-2 h-4 w-4" aria-hidden="true" />
-                GitHub
-              </a>
-            </Button>
-            <Button
-              asChild
-              size="sm"
-              className="bg-emerald-600 hover:bg-emerald-700"
-            >
-              <a href="#install" aria-label="Go to installation section">
-                <Rocket className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                Install
-              </a>
-            </Button>
-          </div>
+      <div className="ambient ambient-top" aria-hidden="true" />
+      <header className="site-header section-shell">
+        <a href="#top" className="brand" aria-label="pgit home">
+          <span className="brand-mark">
+            <FileDown size={21} aria-hidden="true" />
+          </span>
+          pgit<span className="brand-subtitle">/ partial-git</span>
+        </a>
+        <nav className="header-nav" aria-label="Main navigation">
+          <a href="#features">Features</a>
+          <a href="#usage">Usage</a>
+          <a href="#how-it-works">How it works</a>
         </nav>
+        <GlassButton
+          asChild
+          size="lg"
+          material="tinted"
+          className="bg-slate-700 text-white"
+          icon={<ArrowUpRight aria-hidden="true" />}
+        >
+          <a href={repository} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+        </GlassButton>
       </header>
-
-      {/* Hero */}
-      <section
-        id="main-content"
-        className="relative z-10 mx-auto max-w-6xl px-4"
-      >
+      <main>
         <Hero />
-      </section>
-
-      {/* Single video placeholder: half visible over the hero, full visible on scroll */}
-      <section
-        id="video"
-        className="relative mx-auto -mt-20 max-w-4xl px-4 md:mt-8 mt-1"
-      >
-        <div className="relative">
-          <VideoPlaceholder
-            title="See pgit in action"
-            subtitle="Quick overview"
-            videoSrc="https://f0oa7a8p9e.ufs.sh/f/eQuxgSdDgSaERDxXGSFmMSL93qEdla2vzV4F7NTsjgIoPGJ0"
-          />
+        <div className="benefit-strip section-shell">
+          <span>
+            <Terminal size={16} aria-hidden="true" />
+            One command. Only what you need.
+          </span>
+          <span>
+            Files <i>/</i> Directories <i>/</i> Repositories
+          </span>
+          <a href="#usage">
+            Explore the commands
+            <ArrowDown size={14} aria-hidden="true" />
+          </a>
         </div>
-      </section>
-
-      {/* Features - "Why pgit?" */}
-      <section
-        id="features"
-        className="mx-auto max-w-6xl px-4 py-12 md:py-16"
-        aria-labelledby="features-heading"
-      >
-        <div className="mx-auto max-w-3xl text-center">
-          <h2
-            id="features-heading"
-            className="text-2xl font-semibold tracking-tight md:text-3xl"
-          >
-            Why pgit?
-          </h2>
-          <p className="mt-2 text-neutral-700 dark:text-neutral-200">
-            A fast, concurrent GitHub repository downloader that fetches only
-            what you need files, directories, or full repos without cloning
-            history.
-          </p>
-        </div>
-        <div className="mt-8">
+        <section
+          className="content-section section-shell"
+          id="features"
+          aria-labelledby="features-heading"
+        >
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">01 / LESS BAGGAGE</span>
+              <h2 id="features-heading">
+                Small tool.
+                <br />
+                Considered details.
+              </h2>
+            </div>
+            <p>
+              Stop cloning entire repositories for a handful of files. Keep the
+              part that matters and get back to building.
+            </p>
+          </div>
           <FeatureGrid />
-        </div>
-      </section>
-
-      <Separator className="my-6 dark:bg-neutral-800" />
-
-      {/* Install (Supported Platforms removed) */}
-      <section
-        id="install"
-        className="mx-auto max-w-6xl px-4 py-12 md:py-16"
-        aria-labelledby="install-heading"
-      >
-        <div className="mx-auto max-w-3xl">
-          <h2
-            id="install-heading"
-            className="text-2xl font-semibold tracking-tight md:text-3xl"
-          >
-            Installation
-          </h2>
-          <p className="mt-2 text-neutral-700 dark:text-neutral-200">
-            Quick install is recommended. Copy one of the commands below.
-          </p>
-          <div className="mt-4 space-y-3">
-            <Badge
-              variant="outline"
-              className="bg-emerald-50 text-emerald-700 dark:bg-transparent dark:text-emerald-300"
-            >
-              Using curl
-            </Badge>
-            <CodeBlock language="bash" code={curlInstall} />
-            <Badge
-              variant="outline"
-              className="bg-emerald-50 text-emerald-700 dark:bg-transparent dark:text-emerald-300"
-            >
-              Using wget
-            </Badge>
-            <CodeBlock language="bash" code={wgetInstall} />
-          </div>
-        </div>
-      </section>
-
-      {/* Usage (GitHub Token Setup removed) */}
-      <section
-        id="usage"
-        className="mx-auto max-w-6xl px-4 py-12 md:py-16"
-        aria-labelledby="usage-heading"
-      >
-        <div className="mx-auto max-w-3xl">
-          <h2
-            id="usage-heading"
-            className="text-2xl font-semibold tracking-tight md:text-3xl"
-          >
-            Basic Usage
-          </h2>
-          <p className="mt-2 text-neutral-700 dark:text-neutral-200">
-            Download entire repos, directories, files, or from specific
-            branches.
-          </p>
-          <div className="mt-4">
-            <CodeBlock language="bash" code={usageBasic} />
-          </div>
-        </div>
-
-        <div className="mx-auto mt-10 max-w-3xl">
-          <h3 className="text-xl font-semibold">Examples</h3>
-          <p className="mt-2 text-neutral-700 dark:text-neutral-200">
-            Some quick links to get you started.
-          </p>
-          <div className="mt-4">
-            <CodeBlock language="bash" code={examples} />
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section
-        id="how-it-works"
-        className="mx-auto max-w-6xl px-4 py-12 md:py-16"
-        aria-labelledby="how-it-works-heading"
-      >
-        <div className="mx-auto max-w-3xl text-center">
-          <h2
-            id="how-it-works-heading"
-            className="text-2xl font-semibold tracking-tight md:text-3xl"
-          >
-            How It Works
-          </h2>
-          <p className="mt-2 text-neutral-700 dark:text-neutral-200">
-            Under the hood, pgit is optimized for speed and reliability.
-          </p>
-        </div>
-        <div className="mt-10">
-          <StepsTimeline
-            steps={[
-              {
-                icon: <Terminal className="h-4 w-4" />,
-                title: "GitHub API Integration",
-                desc: "Uses GitHub Contents API to fetch repository metadata and resolve paths.",
-              },
-              {
-                icon: <Rocket className="h-4 w-4" />,
-                title: "Concurrent Downloads",
-                desc: "Downloads multiple files simultaneously with Go goroutines for maximum throughput.",
-              },
-              {
-                icon: <FolderTree className="h-4 w-4" />,
-                title: "Smart Path Handling",
-                desc: "Automatically detects files vs directories and handles nested structures gracefully.",
-              },
-              {
-                icon: <Timer className="h-4 w-4" />,
-                title: "Rate Limiting + Timeouts",
-                desc: "Respects GitHub rate limits and uses a 60s timeout to avoid hanging downloads.",
-              },
-              {
-                icon: <GitBranch className="h-4 w-4" />,
-                title: "Branch/Ref Support",
-                desc: "Download from specific branches or commits with precise ref resolution.",
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      {/* CTA Footer */}
-      <section className="mx-auto max-w-6xl px-4 pb-16">
-        <Card className="overflow-hidden border-emerald-200 dark:border-emerald-900/40">
-          <div className="relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-emerald-50 to-white dark:from-transparent dark:to-transparent" />
-            <div className="relative grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-center">
-              <div>
-                <h3 className="text-xl font-semibold">
-                  Ready to fetch only what you need?
-                </h3>
-                <p className="mt-1 text-neutral-700 dark:text-neutral-300">
-                  Install pgit and start downloading files and folders without
-                  cloning full history.
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button asChild className="bg-emerald-600 hover:bg-emerald-700">
-                  <a href="#install">
-                    <Rocket className="mr-2 h-4 w-4" />
-                    Install Now
-                  </a>
-                </Button>
-                <Button asChild variant="outline">
-                  <a
-                    href="https://github.com/rushikeshg25/partial-git"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Github className="mr-2 h-4 w-4" />
-                    Star on GitHub
-                  </a>
-                </Button>
-              </div>
+        </section>
+        <section
+          className="content-section section-shell install-section"
+          id="install"
+          aria-labelledby="install-heading"
+        >
+          <div className="install-copy">
+            <span className="eyebrow">02 / GET STARTED</span>
+            <h2 id="install-heading">
+              Your next command
+              <br />
+              starts here.
+            </h2>
+            <p>
+              Install pgit once. Then paste a GitHub URL into your terminal
+              whenever you need a file or folder.
+            </p>
+            <div className="install-step">
+              <span>1</span>Install the CLI
+            </div>
+            <div className="install-step">
+              <span>2</span>Copy a GitHub URL
+            </div>
+            <div className="install-step">
+              <span>3</span>Run pgit & get your files
             </div>
           </div>
-        </Card>
-      </section>
-
-      <footer className="border-t" role="contentinfo">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-6 text-sm text-neutral-600 dark:text-neutral-400 sm:flex-row sm:justify-between sm:gap-0">
-          <div className="flex items-center gap-2">
-            <HardDrive className="h-4 w-4" aria-hidden="true" />
-            <span>pgit — partial-git</span>
+          <InstallPanel />
+        </section>
+        <section
+          className="content-section section-shell"
+          id="usage"
+          aria-labelledby="usage-heading"
+        >
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">03 / MAKE IT YOURS</span>
+              <h2 id="usage-heading">A URL is all it takes.</h2>
+            </div>
+            <p>
+              Same command. Different scope.
+              <br />
+              Use the URL of the file, folder, or ref you need.
+            </p>
           </div>
-          <nav
-            className="flex flex-wrap items-center justify-center gap-3 sm:justify-end"
-            aria-label="Footer navigation"
-          >
-            <a
-              className="hover:text-neutral-900 dark:hover:text-white focus:text-neutral-900 dark:focus:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 rounded px-1 py-0.5"
-              href="#features"
-            >
-              Features
+          <div className="usage-grid">
+            <article>
+              <span className="usage-number">01</span>
+              <h3>A folder from a bigger project</h3>
+              <p>Grab VS Code’s common utilities.</p>
+              <CodeBlock code="pgit https://github.com/microsoft/vscode/tree/main/src/vs/base/common" />
+            </article>
+            <article>
+              <span className="usage-number">02</span>
+              <h3>One file. Nothing extra.</h3>
+              <p>Download React’s package configuration.</p>
+              <CodeBlock code="pgit https://github.com/facebook/react/blob/main/package.json" />
+            </article>
+            <article>
+              <span className="usage-number">03</span>
+              <h3>The branch you’re working with</h3>
+              <p>Fetch Next.js from its canary branch.</p>
+              <CodeBlock code="pgit https://github.com/vercel/next.js/tree/canary" />
+            </article>
+            <article>
+              <span className="usage-number">04</span>
+              <h3>The whole working tree</h3>
+              <p>Get all the files, without the Git history.</p>
+              <CodeBlock code="pgit https://github.com/rushikeshg25/partial-git" />
+            </article>
+          </div>
+          <p className="usage-note">
+            Refs in URLs use one path segment. Branch names containing slashes
+            are not resolved automatically.{" "}
+            <a href={`${repository}#usage`} target="_blank" rel="noreferrer">
+              Read the usage guide <ArrowUpRight size={13} aria-hidden="true" />
             </a>
+          </p>
+        </section>
+        <section
+          className="content-section section-shell"
+          id="how-it-works"
+          aria-labelledby="how-heading"
+        >
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">04 / UNDER THE HOOD</span>
+              <h2 id="how-heading">Straight to the source.</h2>
+            </div>
             <a
-              className="hover:text-neutral-900 dark:hover:text-white focus:text-neutral-900 dark:focus:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 rounded px-1 py-0.5"
-              href="#install"
-            >
-              Install
-            </a>
-            <a
-              className="hover:text-neutral-900 dark:hover:text-white focus:text-neutral-900 dark:focus:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 rounded px-1 py-0.5"
-              href="#usage"
-            >
-              Usage
-            </a>
-            <a
-              className="hover:text-neutral-900 dark:hover:text-white focus:text-neutral-900 dark:focus:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 rounded px-1 py-0.5"
-              href="#how-it-works"
-            >
-              How it works
-            </a>
-            <a
-              className="hover:text-neutral-900 dark:hover:text-white focus:text-neutral-900 dark:focus:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 rounded px-1 py-0.5"
-              href="https://github.com/rushikeshg25/partial-git"
+              className="text-link"
+              href={repository}
               target="_blank"
               rel="noreferrer"
-              aria-label="View pgit source code on GitHub (opens in new tab)"
             >
-              <Github className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
-              GitHub
+              Explore the code <ArrowUpRight size={16} aria-hidden="true" />
             </a>
-          </nav>
-        </div>
+          </div>
+          <ol className="flow-grid">
+            {[
+              {
+                title: "Resolve the URL",
+                text: "pgit reads the repository, ref, and path from your GitHub URL.",
+              },
+              {
+                title: "Find your files",
+                text: "The GitHub Contents API identifies files and walks the directories you selected.",
+              },
+              {
+                title: "Download in parallel",
+                text: "Go workers fetch the files concurrently and preserve their folder structure.",
+              },
+            ].map((step, i) => (
+              <li key={step.title}>
+                <span className="flow-number">0{i + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <a
+            className="demo-link"
+            href="https://github.com/user-attachments/assets/d8c7862a-3f07-42ad-af70-3891f4326e4f"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span>
+              <Terminal size={18} aria-hidden="true" />
+              See the CLI in action
+            </span>
+            <span>
+              Watch the demo <ArrowUpRight size={16} aria-hidden="true" />
+            </span>
+          </a>
+        </section>
+        <section
+          className="closing-section section-shell"
+          aria-labelledby="closing-heading"
+        >
+          <span className="eyebrow">LESS TO DOWNLOAD. MORE TO BUILD.</span>
+          <h2 id="closing-heading">
+            Take what you need.
+            <br />
+            <span>Make something of it.</span>
+          </h2>
+          <div className="hero-actions">
+            <GlassButton
+              asChild
+              size="lg"
+              material="tinted"
+              className="bg-emerald-300 text-emerald-950"
+              icon={<ArrowDown aria-hidden="true" />}
+            >
+              <a href="#install">Install pgit</a>
+            </GlassButton>
+            <GlassButton
+              asChild
+              size="lg"
+              icon={<Github aria-hidden="true" />}
+              iconPosition="start"
+            >
+              <a href={repository} target="_blank" rel="noreferrer">
+                Star on GitHub
+              </a>
+            </GlassButton>
+          </div>
+        </section>
+      </main>
+      <footer className="site-footer section-shell">
+        <a href="#top" className="brand">
+          <FileDown size={18} aria-hidden="true" />
+          pgit
+        </a>
+        <p>A little tool for getting on with it.</p>
+        <nav aria-label="Footer navigation">
+          <a href={`${repository}#readme`} target="_blank" rel="noreferrer">
+            Documentation
+          </a>
+          <a href={`${repository}/releases`} target="_blank" rel="noreferrer">
+            Releases
+          </a>
+          <a href={repository} target="_blank" rel="noreferrer">
+            GitHub <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
+        </nav>
       </footer>
-    </main>
+    </div>
   );
 }
