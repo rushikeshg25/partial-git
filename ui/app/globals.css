@@ -316,6 +316,12 @@ h1 {
   padding: 20px 28px;
   border-bottom: 1px solid var(--page-line);
 }
+.explorer-controls [role="radio"] {
+  color: #d3e1cd;
+}
+.explorer-controls [role="radio"][aria-checked="true"] {
+  color: #fff;
+}
 .repo-preview {
   min-width: 0;
   padding: 28px;
@@ -368,6 +374,7 @@ h1 {
   padding: 32px;
 }
 .code-block {
+  --page-accent: #c6e3ac;
   --page-muted: #b9caba;
   --page-line: #d4eac323;
   min-width: 0;
@@ -467,6 +474,9 @@ h3 {
   flex-wrap: wrap;
   margin-bottom: 20px;
 }
+.install-toolbar [role="radio"] {
+  color: #344b3b;
+}
 .install-platform {
   color: var(--page-muted);
   font-size: 14px;
@@ -520,6 +530,7 @@ h3 {
   border-top: 1px solid var(--page-line);
 }
 .usage-grid .code-block {
+  --page-accent: #285d40;
   --page-muted: #526452;
   --page-line: #263f3026;
   display: grid;
@@ -672,8 +683,24 @@ h3 {
     grid-template-columns: 1fr;
   }
   .usage-grid article {
+    position: relative;
     grid-template-columns: 1fr;
     gap: 12px;
+  }
+  .usage-grid h3 {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding-right: 120px;
+  }
+  .usage-grid .code-block {
+    display: block;
+  }
+  .usage-grid .code-toolbar button {
+    grid-area: auto;
+    position: absolute;
+    top: 24px;
+    right: 0;
   }
   .section-heading {
     align-items: start;

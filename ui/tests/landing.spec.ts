@@ -143,6 +143,9 @@ test("all section navigation resolves and source links retain the right reposito
   page,
 }) => {
   await page.goto("/");
+  await expect(
+    page.locator("header").getByRole("link", { name: "GitHub", exact: true }),
+  ).toHaveAttribute("href", "https://github.com/rushikeshg25/partial-git");
   const nav = page.getByRole("navigation", {
     name: "Main navigation",
     exact: true,
@@ -172,6 +175,26 @@ test("reflows at narrow, tablet, desktop and landscape widths", async ({
     }, font);
     for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: width === 768 ? 375 : 900 });
+      if (width <= 800) {
+        const commandsClear = await page
+          .locator(".usage-grid article")
+          .evaluateAll((rows) =>
+            rows.every((row) => {
+              const button = row
+                .querySelector("button")!
+                .getBoundingClientRect();
+              const command = row.querySelector("pre")!.getBoundingClientRect();
+              return (
+                button.bottom <= command.top &&
+                button.right <= row.getBoundingClientRect().right
+              );
+            }),
+          );
+        expect(
+          commandsClear,
+          `copy controls leave commands unobstructed at ${width}px`,
+        ).toBe(true);
+      }
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -181,18 +204,20 @@ test("reflows at narrow, tablet, desktop and landscape widths", async ({
       await expect(
         page.getByRole("radio", { name: "Repository", exact: true }),
       ).toBeVisible();
-      const bounds = await page.locator(".explorer-controls").evaluate((panel) => {
-        const group = panel.querySelector('[role="radiogroup"]')!;
-        const panelRect = panel.getBoundingClientRect();
-        const groupRect = group.getBoundingClientRect();
-        const style = getComputedStyle(panel);
-        return {
-          left: groupRect.left,
-          right: groupRect.right,
-          innerLeft: panelRect.left + parseFloat(style.paddingLeft),
-          innerRight: panelRect.right - parseFloat(style.paddingRight),
-        };
-      });
+      const bounds = await page
+        .locator(".explorer-controls")
+        .evaluate((panel) => {
+          const group = panel.querySelector('[role="radiogroup"]')!;
+          const panelRect = panel.getBoundingClientRect();
+          const groupRect = group.getBoundingClientRect();
+          const style = getComputedStyle(panel);
+          return {
+            left: groupRect.left,
+            right: groupRect.right,
+            innerLeft: panelRect.left + parseFloat(style.paddingLeft),
+            innerRight: panelRect.right - parseFloat(style.paddingRight),
+          };
+        });
       expect(
         bounds.left,
         `selector left edge at ${width}px`,

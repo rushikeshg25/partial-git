@@ -43,7 +43,13 @@ export default function Page() {
           material="tinted"
           className="github-link bg-emerald-950 text-white"
         >
-          <a href={repository} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+          <a
+            href={repository}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub"
+            title="GitHub"
+          >
             <Github aria-hidden="true" />
           </a>
         </GlassButton>
@@ -55,7 +61,9 @@ export default function Page() {
           id="features"
           aria-labelledby="features-heading"
         >
-          <h2 id="features-heading" className="sr-only">Features</h2>
+          <h2 id="features-heading" className="sr-only">
+            Features
+          </h2>
           <FeatureGrid />
         </section>
         <section

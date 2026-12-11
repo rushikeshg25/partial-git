@@ -1,9 +1,10 @@
 # pgit website
 
 A responsive Next.js landing page for the pgit CLI, using React 19, Tailwind CSS 4,
-Geist, and the original Liquid Glass UI controls. The dark forest-and-mint theme
-covers the hero, interactive repository preview, installation guide, command
-examples, and footer.
+Geist Mono, and the original Liquid Glass UI controls. The ivory-and-forest
+theme pairs Georgia headings with a system sans-serif body. A two-pane file
+explorer leads into compact installation and command-reference sections.
+Body copy and commands use larger type; decorative captions are omitted.
 
 ## Develop
 

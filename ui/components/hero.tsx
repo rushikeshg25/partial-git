@@ -11,7 +11,11 @@ export default function Hero() {
       tabIndex={-1}
     >
       <div className="hero-copy">
-        <h1 id="hero-heading">Files, without<br />the clone.</h1>
+        <h1 id="hero-heading">
+          Files, without
+          <br />
+          the clone.
+        </h1>
         <div className="hero-intro">
           <p className="hero-description">
             Download GitHub files, folders, or repos without the history.
@@ -26,8 +30,17 @@ export default function Hero() {
             >
               <a href="#install">Get pgit</a>
             </GlassButton>
-            <GlassButton asChild size="lg" icon={<Github aria-hidden="true" />} iconPosition="start">
-              <a href="https://github.com/rushikeshg25/partial-git" target="_blank" rel="noreferrer">
+            <GlassButton
+              asChild
+              size="lg"
+              icon={<Github aria-hidden="true" />}
+              iconPosition="start"
+            >
+              <a
+                href="https://github.com/rushikeshg25/partial-git"
+                target="_blank"
+                rel="noreferrer"
+              >
                 View source
               </a>
             </GlassButton>
