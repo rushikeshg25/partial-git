@@ -7,7 +7,7 @@ import CodeBlock from "@/components/code-block";
 
 const examples = {
   directory: {
-    label: "Directory",
+    label: "Folder",
     url: "https://github.com/facebook/react/tree/main/packages/react/src",
     description:
       "Just the source folder. Leave the rest of the repository behind.",
@@ -50,7 +50,8 @@ export default function CommandExplorer() {
           size="lg"
           options={Object.entries(examples).map(([value, item]) => ({
             value: value as Example,
-            label: item.label,
+            label: value === "repository" ? "Repo" : item.label,
+            "aria-label": item.label,
           }))}
           highlightClassName="bg-emerald-800"
         />

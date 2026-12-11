@@ -38,7 +38,7 @@ test("example choices update the command and selected files", async ({
     "pgit https://github.com/facebook/react",
   );
   await expect(preview.locator(".file-tree .selected")).toHaveCount(6);
-  await examples.getByRole("radio", { name: "Directory", exact: true }).click();
+  await examples.getByRole("radio", { name: "Folder", exact: true }).click();
   await expect(preview.locator("pre")).toHaveText(
     "pgit https://github.com/facebook/react/tree/main/packages/react/src",
   );
@@ -54,7 +54,7 @@ test("keyboard moves the glass selection and skip link reaches content", async (
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
-  const fileType = page.getByRole("radio", { name: "Directory", exact: true });
+  const fileType = page.getByRole("radio", { name: "Folder", exact: true });
   await fileType.focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".explorer pre")).toContainText(
@@ -166,17 +166,42 @@ test("reflows at narrow, tablet, desktop and landscape widths", async ({
   page,
 }) => {
   await page.goto("/");
-  for (const width of [320, 375, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: width === 768 ? 375 : 900 });
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-      `no page overflow at ${width}px`,
-    ).toBe(true);
-    await expect(
-      page.getByRole("radio", { name: "Repository", exact: true }),
-    ).toBeVisible();
+  for (const font of ["inherit", "Arial, sans-serif"]) {
+    await page.locator(".explorer-controls").evaluate((panel, family) => {
+      (panel as HTMLElement).style.fontFamily = family;
+    }, font);
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width === 768 ? 375 : 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        `no page overflow at ${width}px`,
+      ).toBe(true);
+      await expect(
+        page.getByRole("radio", { name: "Repository", exact: true }),
+      ).toBeVisible();
+      const bounds = await page.locator(".explorer-controls").evaluate((panel) => {
+        const group = panel.querySelector('[role="radiogroup"]')!;
+        const panelRect = panel.getBoundingClientRect();
+        const groupRect = group.getBoundingClientRect();
+        const style = getComputedStyle(panel);
+        return {
+          left: groupRect.left,
+          right: groupRect.right,
+          innerLeft: panelRect.left + parseFloat(style.paddingLeft),
+          innerRight: panelRect.right - parseFloat(style.paddingRight),
+        };
+      });
+      expect(
+        bounds.left,
+        `selector left edge at ${width}px`,
+      ).toBeGreaterThanOrEqual(bounds.innerLeft - 1);
+      expect(
+        bounds.right,
+        `selector right edge at ${width}px`,
+      ).toBeLessThanOrEqual(bounds.innerRight + 1);
+    }
   }
 });
 
