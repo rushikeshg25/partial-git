@@ -29,14 +29,16 @@ export default function CommandExplorer() {
   const example = examples[selected];
   return (
     <div className="explorer dark">
-      <div className="explorer-titlebar">
-        <span className="window-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-      </div>
       <div className="explorer-controls">
+        <div className="repo-heading">
+          <span>
+            <Folder size={16} aria-hidden="true" /> facebook /{" "}
+            <strong>react</strong>
+          </span>
+          <span>
+            <GitBranch size={13} aria-hidden="true" /> main
+          </span>
+        </div>
         <GlassTabs
           aria-label="Download example"
           value={selected}
@@ -51,15 +53,6 @@ export default function CommandExplorer() {
         />
       </div>
       <div className="repo-preview">
-        <div className="repo-heading">
-          <span>
-            <Folder size={16} aria-hidden="true" /> facebook /{" "}
-            <strong>react</strong>
-          </span>
-          <span>
-            <GitBranch size={13} aria-hidden="true" /> main
-          </span>
-        </div>
         <ul
           className="file-tree"
           aria-label="Illustrative repository selection"
