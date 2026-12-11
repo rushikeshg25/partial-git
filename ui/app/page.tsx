@@ -51,13 +51,11 @@ export default function Page() {
       <main>
         <Hero />
         <section
-          className="content-section section-shell"
+          className="feature-section section-shell"
           id="features"
           aria-labelledby="features-heading"
         >
-          <div className="section-heading">
-            <h2 id="features-heading">Features</h2>
-          </div>
+          <h2 id="features-heading" className="sr-only">Features</h2>
           <FeatureGrid />
         </section>
         <section

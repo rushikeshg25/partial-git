@@ -420,25 +420,30 @@ h2 {
   gap: 36px;
   margin-bottom: 32px;
 }
+/* Capabilities read as a compact index beneath the workbench. */
+.feature-section {
+  padding-block: 24px;
+}
 .feature-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  border: 1px solid var(--page-line);
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--page-line);
+  gap: 24px 32px;
+  border-bottom: 1px solid var(--page-line);
+  padding: 20px 0 36px;
 }
 .feature {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 24px;
-  background: #e4e8dc;
+  gap: 12px;
 }
 .feature > svg {
   flex-shrink: 0;
   color: var(--page-accent);
+  width: 20px;
+  height: 20px;
+}
+.feature h3 {
+  font-size: 18px;
 }
 h3 {
   font-size: 20px;
@@ -595,9 +600,6 @@ h3 {
   .install-section {
     gap: 40px;
   }
-  .feature {
-    padding: 24px;
-  }
 }
 @media (max-width: 800px) {
   .explorer {
@@ -683,13 +685,15 @@ h3 {
   .content-section {
     padding-top: 72px;
   }
-  .feature-grid,
   .usage-grid,
   .flow-grid {
     grid-template-columns: 1fr;
   }
   .feature {
-    padding: 28px;
+    display: block;
+  }
+  .feature > svg {
+    margin-bottom: 8px;
   }
   .install-panel {
     padding: 17px;
