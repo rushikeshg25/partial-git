@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowDownToLine, FileCode2, Folder, GitBranch } from "lucide-react";
+import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import CodeBlock from "@/components/code-block";
 
@@ -23,6 +24,7 @@ const examples = {
   },
 };
 type Example = keyof typeof examples;
+const exampleCommands = Object.values(examples).map(({ url }) => `pgit ${url}`);
 
 export default function CommandExplorer() {
   const [selected, setSelected] = useState<Example>("directory");
@@ -91,7 +93,16 @@ export default function CommandExplorer() {
         </ul>
       </div>
       <div className="explorer-command">
-        <CodeBlock key={selected} code={`pgit ${example.url}`} />
+        <GlassCard
+          material="tinted"
+          className="download-card rounded-2xl bg-emerald-950 text-emerald-50"
+        >
+          <CodeBlock
+            key={selected}
+            code={`pgit ${example.url}`}
+            reserveSpaceFor={exampleCommands}
+          />
+        </GlassCard>
         <p className="sr-only" aria-live="polite">
           {example.label} download command
         </p>

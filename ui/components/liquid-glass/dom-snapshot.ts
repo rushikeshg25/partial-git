@@ -1,4 +1,4 @@
-// dom-snapshot — paints a DOM subtree into a Canvas2D context at its on-screen position.
+// dom-snapshot - paints a DOM subtree into a Canvas2D context at its on-screen position.
 //
 // A WebGL lens cannot read the page's pixels, so glass that bends the page needs the
 // page as a texture. This paints a good-enough picture of it: backgrounds (colours,
@@ -12,7 +12,7 @@
 // can never become a WebGL texture. Used by `material="clear"` glass, by GlassBadge and,
 // through `drawAround`, for what every rim mirrors of the page around it.
 //
-// COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY THIS FILE VERBATIM. MIT - https://github.com/bilalgursen/liquid-glass
 
 type Box = { x: number; y: number; w: number; h: number }
 type Drawable = HTMLImageElement | HTMLCanvasElement | HTMLVideoElement

@@ -104,14 +104,6 @@ export default function Page() {
         >
           <div className="section-heading">
             <h2 id="how-heading">How it works</h2>
-            <a
-              className="text-link"
-              href={repository}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Source code <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
           </div>
           <ol className="flow-grid">
             {["Resolve the URL", "Find your files", "Download in parallel"].map(
@@ -123,18 +115,24 @@ export default function Page() {
               ),
             )}
           </ol>
-          <a
-            className="demo-link"
-            href="https://github.com/user-attachments/assets/d8c7862a-3f07-42ad-af70-3891f4326e4f"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span>
-              <Terminal size={18} aria-hidden="true" />
-              Watch the demo
-            </span>
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+          <div className="demo-action">
+            <GlassButton
+              asChild
+              size="lg"
+              material="tinted"
+              className="bg-emerald-900 text-white"
+              icon={<Terminal aria-hidden="true" />}
+              iconPosition="start"
+            >
+              <a
+                href="https://github.com/user-attachments/assets/d8c7862a-3f07-42ad-af70-3891f4326e4f"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Watch the demo
+              </a>
+            </GlassButton>
+          </div>
         </section>
       </main>
       <footer className="site-footer section-shell">

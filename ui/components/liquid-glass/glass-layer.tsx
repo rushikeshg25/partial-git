@@ -1,6 +1,6 @@
 'use client'
 
-// GlassLayer — turns any positioned element (a button, a link, a pill) into liquid glass.
+// GlassLayer - turns any positioned element (a button, a link, a pill) into liquid glass.
 // Put it as the FIRST child of the host and mark the host with `data-glass-host`:
 //
 //   <a data-glass-host href="/start" className="… rounded-full px-6 h-12">
@@ -40,7 +40,7 @@
 // stand on this layer. `pull={false}` keeps one in its place. The host is stretched with CSS, label
 // included; the glass undoes that on its canvas and draws the stretch itself, so it stays a pill
 // and bends what really lies behind it. COPY VERBATIM.
-// MIT — https://github.com/bilalgursen/liquid-glass
+// MIT - https://github.com/bilalgursen/liquid-glass
 
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 

@@ -18,7 +18,8 @@ export default function Hero() {
         </h1>
         <div className="hero-intro">
           <p className="hero-description">
-            Download GitHub files, folders, or repos without the history.
+            Download just the files or folders you need from GitHub, without
+            cloning the whole repository.
           </p>
           <div className="hero-actions">
             <GlassButton

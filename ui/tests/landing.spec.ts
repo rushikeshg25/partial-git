@@ -173,8 +173,48 @@ test("reflows at narrow, tablet, desktop and landscape widths", async ({
     await page.locator(".explorer-controls").evaluate((panel, family) => {
       (panel as HTMLElement).style.fontFamily = family;
     }, font);
-    for (const width of [320, 375, 768, 1024, 1440]) {
+    for (const width of [320, 375, 540, 541, 768, 800, 801, 1024, 1440]) {
       await page.setViewportSize({ width, height: width === 768 ? 375 : 900 });
+      const navigationFits = await page
+        .locator(".header-nav")
+        .evaluate((nav) => {
+          const bounds = nav.getBoundingClientRect();
+          return Array.from(nav.querySelectorAll("a")).every((link) => {
+            const rect = link.getBoundingClientRect();
+            return (
+              rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1
+            );
+          });
+        });
+      expect(navigationFits, `navigation fits at ${width}px`).toBe(true);
+      if (width > 540) {
+        const menuOffset = await page.locator(".header-nav").evaluate((nav) => {
+          const rect = nav.getBoundingClientRect();
+          return Math.abs(rect.x + rect.width / 2 - innerWidth / 2);
+        });
+        expect(menuOffset, `navigation is centred at ${width}px`).toBeLessThan(
+          1,
+        );
+      }
+      const alignment = await page.evaluate(() => {
+        const center = (element: Element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.y + rect.height / 2;
+        };
+        const toolbars = Array.from(
+          document.querySelectorAll(".code-toolbar"),
+        ).filter((bar) => bar.getBoundingClientRect().height > 0);
+        return toolbars.map((bar) =>
+          Math.abs(
+            center(bar.querySelector("span")!) -
+              center(bar.querySelector("button")!),
+          ),
+        );
+      });
+      expect(
+        alignment.every((offset) => offset < 1),
+        `toolbar labels align with buttons at ${width}px`,
+      ).toBe(true);
       if (width <= 800) {
         const commandsClear = await page
           .locator(".usage-grid article")
@@ -265,4 +305,111 @@ test("passes automated WCAG accessibility checks", async ({ page }) => {
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(results.violations).toEqual([]);
+});
+
+test("command selection does not move surrounding sections", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90000);
+  await page.goto("/");
+  const widths =
+    testInfo.project.name === "mobile" ? [320, 375, 768] : [801, 1024, 1440];
+  const positions = () =>
+    page.evaluate(() => {
+      const top = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect().top + scrollY;
+      return { features: top("#features"), usage: top("#usage") };
+    });
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.getByRole("radio", { name: "Folder", exact: true }).click();
+    await page.getByRole("radio", { name: "curl", exact: true }).click();
+    const before = await positions();
+    for (const name of ["File", "Repository", "Folder", "wget", "curl"]) {
+      await page.getByRole("radio", { name, exact: true }).click();
+      const after = await positions();
+      expect(
+        Math.abs(after.features - before.features),
+        `${name} preserves preview height at ${width}px`,
+      ).toBeLessThan(1);
+      expect(
+        Math.abs(after.usage - before.usage),
+        `${name} preserves install height at ${width}px`,
+      ).toBeLessThan(1);
+    }
+  }
+});
+
+test("copy feedback keeps button and command dimensions stable", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(60000);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const blocks = page.locator(".code-block");
+  for (let i = 0; i < (await blocks.count()); i++) {
+    const block = blocks.nth(i);
+    await block.scrollIntoViewIfNeeded();
+    const dimensions = () =>
+      block.evaluate((element) => {
+        const button = element.querySelector("button")!;
+        const pre = element.querySelector("pre")!;
+        return {
+          buttonWidth: button.offsetWidth,
+          buttonHeight: button.offsetHeight,
+          commandWidth: pre.offsetWidth,
+          commandHeight: pre.offsetHeight,
+        };
+      });
+    const before = await dimensions();
+    const button = block.getByRole("button");
+    await button.click();
+    await expect(button).toHaveAttribute("aria-label", "Command copied");
+    expect(await dimensions()).toEqual(before);
+  }
+});
+
+test("copy errors stay below commands and preserve label alignment", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(60000);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw new Error("Clipboard permission denied");
+        },
+      },
+    });
+  });
+  for (const width of testInfo.project.name === "mobile"
+    ? [320, 768]
+    : [801, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/");
+    const rows = page.locator(".usage-grid article");
+    for (let i = 0; i < (await rows.count()); i++) {
+      const row = rows.nth(i);
+      await row.getByRole("button").click();
+      await expect(row.getByRole("status")).toContainText("Select the command");
+      const bounds = await row.evaluate((element) => {
+        const label = element.querySelector("h3")!.getBoundingClientRect();
+        const button = element.querySelector("button")!.getBoundingClientRect();
+        const pre = element.querySelector("pre")!.getBoundingClientRect();
+        const error = element
+          .querySelector('[role="status"]')!
+          .getBoundingClientRect();
+        return {
+          offset: Math.abs(
+            label.y + label.height / 2 - button.y - button.height / 2,
+          ),
+          clear: error.top >= pre.bottom,
+        };
+      });
+      expect(bounds.offset).toBeLessThan(1);
+      expect(bounds.clear).toBe(true);
+    }
+  }
 });
