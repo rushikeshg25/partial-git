@@ -8,7 +8,7 @@ test("renders the complete page with glass and no runtime errors", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "A little less clone.",
+    "Files, without",
   );
   for (const id of ["features", "install", "usage", "how-it-works"]) {
     await expect(page.locator(`#${id}`)).toBeVisible();

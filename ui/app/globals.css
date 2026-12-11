@@ -245,11 +245,17 @@ pre:focus-visible {
   top: 16px;
 }
 .hero {
+  padding-block: 64px 32px;
+}
+.hero-copy {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 60px;
-  padding-block: 72px;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: end;
+  gap: 64px;
+  margin-bottom: 48px;
+}
+.hero-intro {
+  padding-bottom: 8px;
 }
 h1,
 h2,
@@ -262,44 +268,28 @@ h2 {
   font-family: Georgia, "Times New Roman", serif;
 }
 h1 {
-  font-size: clamp(42px, 4.35vw, 65px);
+  font-size: clamp(56px, 6.4vw, 88px);
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.045em;
-  margin-top: 24px;
-}
-h1 > span {
-  color: var(--page-accent);
+  margin: 0;
 }
 .hero-description {
   color: var(--page-muted);
   font-size: 20px;
-  line-height: 1.9;
-  margin-top: 28px;
-  max-width: 420px;
+  line-height: 1.65;
+  max-width: 400px;
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-top: 36px;
+  margin-top: 24px;
 }
 .hero-preview {
   position: relative;
   min-width: 0;
-}
-.preview-orbit {
-  position: absolute;
-  width: 660px;
-  height: 660px;
-  left: 50%;
-  top: 45%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 1px solid #a4efd00a;
-  background: radial-gradient(ellipse, #66d99c12 0%, transparent 65%);
-  pointer-events: none;
 }
 .explorer {
   --page-text: #eef4e8;
@@ -612,20 +602,12 @@ h3 {
 .site-footer nav a {
   gap: 4px;
 }
-@media (min-width: 1400px) {
-  .hero {
-    gap: 86px;
-  }
-}
 @media (max-width: 1100px) {
   .section-shell {
     width: calc(100% - 64px);
   }
-  .hero {
+  .hero-copy {
     gap: 32px;
-  }
-  h1 {
-    font-size: 43px;
   }
   .install-section {
     gap: 40px;
@@ -636,19 +618,18 @@ h3 {
 }
 @media (max-width: 800px) {
   .hero {
-    grid-template-columns: 1fr;
-    gap: 48px;
-    padding-block: 56px;
+    padding-block: 48px 24px;
   }
   .hero-copy {
-    max-width: 570px;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-bottom: 32px;
   }
   h1 {
-    font-size: clamp(42px, 7.5vw, 60px);
+    font-size: clamp(52px, 9vw, 72px);
   }
   .hero-preview {
     width: 100%;
-    max-width: 610px;
     margin-inline: auto;
   }
   .header-nav {
@@ -691,7 +672,7 @@ h3 {
     padding-top: 6px;
   }
   h1 {
-    font-size: clamp(36px, 8.5vw, 45px);
+    font-size: clamp(46px, 12vw, 64px);
   }
   .hero {
     padding-top: 36px;
