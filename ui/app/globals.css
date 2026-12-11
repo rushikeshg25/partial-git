@@ -198,6 +198,14 @@ pre:focus-visible {
   min-height: 112px;
   border-bottom: 1px solid var(--page-line);
 }
+.site-header .github-link {
+  width: 48px;
+  padding: 0;
+}
+.site-header .github-link svg {
+  width: 23px;
+  height: 23px;
+}
 .brand {
   display: inline-flex;
   align-items: center;

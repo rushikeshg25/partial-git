@@ -1,4 +1,4 @@
-import { ArrowUpRight, FileDown, Terminal } from "lucide-react";
+import { ArrowUpRight, FileDown, Github, Terminal } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import Hero from "@/components/hero";
 import FeatureGrid from "@/components/feature-grid";
@@ -42,11 +42,10 @@ export default function Page() {
           asChild
           size="lg"
           material="tinted"
-          className="bg-slate-700 text-white"
-          icon={<ArrowUpRight aria-hidden="true" />}
+          className="github-link bg-slate-700 text-white"
         >
-          <a href={repository} target="_blank" rel="noreferrer">
-            GitHub
+          <a href={repository} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+            <Github aria-hidden="true" />
           </a>
         </GlassButton>
       </header>
