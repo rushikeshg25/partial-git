@@ -2,12 +2,15 @@ package repository
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -189,35 +192,67 @@ func (d *Downloader) downloadFile(ctx context.Context, downloadURL, path string)
 		return fmt.Errorf("failed to determine local path for %s: %w", path, err)
 	}
 
-	if err := os.MkdirAll(filepath.Dir(localPath), 0755); err != nil {
-		return fmt.Errorf("failed to create directory structure for %s: %w", localPath, err)
-	}
-
-	file, err := os.OpenFile(localPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
+	root, err := os.OpenRoot(".")
 	if err != nil {
-		return fmt.Errorf("failed to create file %s: %w", localPath, err)
+		return err
 	}
-	defer file.Close()
-
-	_, err = io.Copy(file, resp.Body)
+	defer root.Close()
+	// Never start a download through an existing link to a different tree.
+	top, _, _ := strings.Cut(localPath, string(filepath.Separator))
+	if info, err := root.Lstat(top); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("linked download destination %q", top)
+	}
+	if top != localPath {
+		if err := root.Mkdir(top, 0755); err != nil && !errors.Is(err, os.ErrExist) {
+			return err
+		}
+		sub, err := root.OpenRoot(top)
+		if err != nil {
+			return err
+		}
+		defer sub.Close()
+		root = sub
+		localPath = localPath[len(top)+1:]
+	}
+	dir := filepath.Dir(localPath)
+	if err := root.MkdirAll(dir, 0755); err != nil {
+		return err
+	}
+	if info, err := root.Lstat(localPath); err == nil && !info.Mode().IsRegular() {
+		return fmt.Errorf("not a regular file: %q", localPath)
+	}
+	// Replace only after the full response arrives, leaving previous files intact on failure.
+	tmp := filepath.Join(dir, ".pgit-"+rand.Text())
+	file, err := root.OpenFile(tmp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
-		return fmt.Errorf("failed to write file %s: %w", localPath, err)
+		return err
 	}
-
-	return nil
+	defer root.Remove(tmp)
+	_, writeErr := io.Copy(file, resp.Body)
+	if err := errors.Join(writeErr, file.Close()); err != nil {
+		return err
+	}
+	return root.Rename(tmp, localPath)
 }
 
 func (d *Downloader) getExactPath(base, path string) (string, error) {
+	if !fs.ValidPath(path) || path == "." || strings.Contains(path, "\\") || !filepath.IsLocal(path) {
+		return "", fmt.Errorf("invalid repository path %q", path)
+	}
 	if base == "" {
+		if !filepath.IsLocal(d.repo) || filepath.Base(d.repo) != d.repo || d.repo == "." {
+			return "", errors.New("invalid repository name")
+		}
 		return filepath.Join(d.repo, path), nil
 	}
-
-	relPath, err := filepath.Rel(base, path)
-	if err != nil {
-		return "", err
+	if !fs.ValidPath(base) || base == "." || strings.Contains(base, "\\") || !filepath.IsLocal(base) ||
+		(path != base && !strings.HasPrefix(path, base+"/")) {
+		return "", fmt.Errorf("path %q outside requested subtree %q", path, base)
 	}
-
-	return filepath.Join(filepath.Base(base), relPath), nil
+	if path == base {
+		return filepath.Base(base), nil
+	}
+	return filepath.Join(filepath.Base(base), strings.TrimPrefix(path, base+"/")), nil
 }
 
 // fail records the first error and cancels the download context's cause, which

@@ -45,6 +45,8 @@ wget -qO- https://raw.githubusercontent.com/rushikeshg25/partial-git/main/script
 
 ## Usage
 
+Downloads stay inside the selected output directory. A linked output directory or file is rejected. A failed transfer leaves an existing file intact.
+
 Repository names may contain dots (for example `next.js`), and HTTPS clone URLs ending in `.git` are accepted. Pasted surrounding whitespace is trimmed. URLs containing credentials, relative path segments, or `tree`/`blob` without a ref are rejected. Use the token command for authentication. A ref in a URL is read as one path segment; branch names containing slashes are not resolved automatically.
 
 ### Basic Usage
@@ -114,7 +116,7 @@ Tokens are stored in your shell profile (`~/.zshrc` or `~/.bashrc`) for persiste
 
 ## Development
 
-Use Go 1.27.4 or newer to build with the patched standard library.
+Use Go 1.27.5 or newer to build with the patched standard library.
 
 ### Building from Source
 
@@ -144,7 +146,7 @@ Release uploads do not use Actions artifact storage.
 - Reject credential-bearing URLs, relative path segments, and missing refs.
 - Handle short tokens safely and cancel remaining downloads after a failure.
 - Bound concurrent downloads and report the correct CLI version in release builds.
-- Build with Go 1.27.4 and include checksums for all five supported platforms.
+- Build with Go 1.27.5 and include checksums for all five supported platforms.
 
 ## Contributing
 
